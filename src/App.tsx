@@ -69,12 +69,12 @@ const App = () => {
     return (
         <Container maxWidth={"sm"}>
             <Container>
-                <Typography variant={"h4"} marginTop={2} marginBottom={2}>
+                <Typography variant={"h4"} sx={{marginTop: 2, marginBottom: 2}}>
                     🍀{yearsOld}🍀 タイマー
                 </Typography>
             </Container>
             <Container>
-                <Stack marginTop={4} marginBottom={4}>
+                <Stack sx={{marginTop: 4, marginBottom: 4}}>
                     <TextField
                         variant={"outlined"}
                         size={"small"}
@@ -86,8 +86,8 @@ const App = () => {
                 </Stack>
             </Container>
             <Container>
-                <Stack marginBottom={4} spacing={2}>
-                    <Typography variant={"h5"} textAlign={"center"}>
+                <Stack spacing={2} sx={{marginBottom: 4}}>
+                    <Typography variant={"h5"} sx={{textAlign: "center"}}>
                         {!birthday37th ?
                             `${yearsOld}歳 の誕生日を計算します。` :
                             lightFormat(
@@ -96,7 +96,7 @@ const App = () => {
                             )
                         }
                     </Typography>
-                    <Typography variant={"h5"} textAlign={"center"}>
+                    <Typography variant={"h5"} sx={{textAlign: "center"}}>
                         {!duration37th ?
                             `${yearsOld}歳 までの年月日数を計算します。` :
                             duration37th.past ?
@@ -111,7 +111,7 @@ const App = () => {
                                 `${duration37th.days}日 です。`
                         }
                     </Typography>
-                    <Typography variant={"h5"} textAlign={"center"}>
+                    <Typography variant={"h5"} sx={{textAlign: "center"}}>
                         {!duration37th ?
                             `${yearsOld}歳 までの日数を計算します。` :
                             duration37th.past ?
@@ -125,7 +125,7 @@ const App = () => {
                 </Stack>
             </Container>
             <Container>
-                <Typography marginTop={1} marginBottom={1} textAlign={"center"}>
+                <Typography sx={{marginTop: 1, marginBottom: 1, textAlign: "center"}}>
                     Copyright &copy;, 2025, {import.meta.env.VITE_COPYRIGHT_HOLDER ?? "agwlvssainokuni"}
                 </Typography>
             </Container>
