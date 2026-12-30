@@ -1,0 +1,669 @@
+<!doctype html>
+<!--
+  Copyright 2026 agwlvssainokuni
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050805">
+<title>LR - 二足歩行アクションパズル</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23031006'/%3E%3Ctext x='16' y='23' font-family='monospace' font-weight='bold' font-size='20' text-anchor='middle' fill='%235f8'%3ELR%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+    color-scheme: dark;
+    --black: #031006;
+    --hi: #d5ffe0;
+    --green: #4dff88;
+    --mid: #24b355;
+    --dim: #14572b;
+    --glow: 0 0 0.4em rgb(77 255 136 / 0.6);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: ui-monospace, "Osaka-Mono", "BIZ UDGothic", "MS Gothic", "Courier New", monospace;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--green);
+    background: #050805;
+}
+
+/* ---- 配置 ---- */
+.game {
+    display: grid;
+    grid-template-areas: "screen screen" "left right" "tools tools" "help help";
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    width: min(100%, 44rem, 78dvh);
+    margin-inline: auto;
+    padding: 0.75rem;
+}
+
+.screen { grid-area: screen; }
+#foot-L { grid-area: left; }
+#foot-R { grid-area: right; }
+.tools { grid-area: tools; }
+.help { grid-area: help; }
+
+/* ---- CRTモニター ---- */
+.screen {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(0.5rem, 2.5vw, 1.25rem);
+    border: clamp(6px, 1.5vw, 12px) solid #22261f;
+    border-radius: clamp(14px, 4vw, 28px);
+    text-shadow: var(--glow);
+    background: radial-gradient(ellipse at center, #06200d 0%, var(--black) 75%);
+    box-shadow: inset 0 0 3rem rgb(0 0 0 / 0.8);
+}
+
+/* 走査線 */
+.screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: repeating-linear-gradient(rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / 0.28) 2px 4px);
+}
+
+h1 {
+    margin: 0;
+    font: inherit;
+}
+
+.hud {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1em;
+    margin-bottom: 0.5rem;
+    font-size: clamp(0.75rem, 3.4vw, 1.125rem);
+    white-space: pre;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(18, 1fr);
+    container-type: inline-size;
+    border: 2px solid var(--mid);
+    box-shadow: var(--glow);
+}
+
+.cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    font-size: 4.6cqw;
+    line-height: 1;
+    color: var(--dim);
+    text-shadow: none;
+}
+
+.cell.wall {
+    color: var(--mid);
+    background: rgb(36 179 85 / 0.16);
+}
+
+.cell.treasure {
+    color: var(--hi);
+    text-shadow: var(--glow);
+}
+
+.cell.foot {
+    color: var(--black);
+    background: var(--green);
+    box-shadow: var(--glow);
+}
+
+/* 次に動く先 */
+.cell[data-next] {
+    background: rgb(77 255 136 / 0.2);
+}
+
+.cell[data-next]::after {
+    content: attr(data-next);
+    position: absolute;
+    right: 6%;
+    bottom: 4%;
+    font-size: 2.2cqw;
+    color: var(--green);
+}
+
+.message {
+    min-height: 1.4em;
+    margin: 0.5rem 0 0;
+    font-size: clamp(0.75rem, 3.4vw, 1.125rem);
+    text-align: center;
+}
+
+.banner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: max-content;
+    max-width: 88%;
+    padding: 0.75em 1.25em;
+    border: 2px solid var(--green);
+    font-size: clamp(1rem, 4.5vw, 1.75rem);
+    text-align: center;
+    white-space: pre-line;
+    color: var(--hi);
+    background: var(--black);
+    transform: translate(-50%, -50%);
+}
+
+.banner[hidden] {
+    display: none;
+}
+
+/* ---- ボタン ---- */
+button {
+    min-height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid var(--mid);
+    border-radius: 0.375rem;
+    font: inherit;
+    color: var(--green);
+    background: #07170b;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:active, button[aria-pressed="true"] {
+    color: var(--black);
+    background: var(--green);
+}
+
+button:focus-visible, a:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--hi);
+    outline-offset: 2px;
+}
+
+.foot-button {
+    min-height: clamp(5rem, 17dvh, 8rem);
+    font-size: 1.375rem;
+}
+
+.foot-button small {
+    display: block;
+    font-size: 0.75rem;
+}
+
+.tools {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.tools .wide {
+    grid-column: span 2;
+}
+
+/* ---- 説明 ---- */
+.help {
+    font-family: system-ui, "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", "Meiryo", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.7;
+    color: #a9dcb8;
+}
+
+.help summary {
+    padding-block: 0.5rem;
+    cursor: pointer;
+}
+
+.help ul {
+    margin: 0 0 0.5rem;
+    padding-left: 1.25em;
+}
+
+a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    color: var(--green);
+}
+
+/* ---- 横向きのスマートフォン ---- */
+@media (orientation: landscape) and (max-height: 520px) {
+    .game {
+        grid-template-areas: "left screen right" "tools tools tools" "help help help";
+        grid-template-columns: 1fr min(66vw, 118dvh) 1fr;
+        width: 100%;
+    }
+
+    .screen {
+        padding: 0.5rem 0.75rem;
+        border-width: 6px;
+    }
+
+    .hud, .message {
+        margin-block: 0.125rem;
+        font-size: 0.75rem;
+    }
+
+    .foot-button {
+        min-height: 100%;
+        font-size: 1.125rem;
+    }
+}
+</style>
+</head>
+<body>
+<main class="game">
+    <section class="screen" id="screen">
+        <div class="hud">
+            <h1 id="hud-stage">STAGE 1</h1>
+            <span id="hud-score">SCORE 00000</span>
+            <span id="hud-rest">$ 5</span>
+            <span id="hud-step">STEP 0/120</span>
+        </div>
+        <div class="board" id="board" role="img" aria-label="盤面"></div>
+        <p class="message" id="message" role="status"></p>
+        <div class="banner" id="banner" hidden></div>
+    </section>
+
+    <button type="button" class="foot-button" id="foot-L">L FOOT<small>A / Z / ← / 左Shift</small></button>
+    <button type="button" class="foot-button" id="foot-R">R FOOT<small>D / M / → / 右Shift</small></button>
+
+    <div class="tools">
+        <button type="button" data-stage="0">STAGE 1</button>
+        <button type="button" data-stage="1">STAGE 2</button>
+        <button type="button" data-stage="2">STAGE 3</button>
+        <button type="button" data-stage="3">STAGE 4</button>
+        <button type="button" class="wide" id="reset">RESET</button>
+        <button type="button" class="wide" id="sound">SND:ON</button>
+    </div>
+
+    <div class="help">
+        <details>
+            <summary>あそびかた</summary>
+            <ul>
+                <li>左足 L と右足 R を動かして、宝物 $ をすべて取るとクリアです。</li>
+                <li>L を押すと、右足を軸に左足が時計回りに1マス動きます。R はその逆です。</li>
+                <li>交互に押すと前へ歩き、同じ足を続けて押すと向きが変わります。</li>
+                <li>薄く光っているマスが、次に足が動く先です。</li>
+                <li>壁 # や画面の端にぶつかると、逆回りに1歩下がります。</li>
+                <li>STEP の目標より少ない歩数でクリアすると、残り1歩につき10点のボーナスです。</li>
+                <li>やり直しは RESET、または Space / Backspace / Enter キーです。</li>
+            </ul>
+        </details>
+        <a href="./">🍀37🍀 タイマーへ戻る</a>
+    </div>
+</main>
+
+<script>
+"use strict"
+
+// <core>
+const COLS = 18
+const ROWS = 12
+// 周囲8マス。北から時計回り。
+const DIRS = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]
+
+// par: 目標歩数。これより少ない歩数でクリアすると、残り1歩につき10点のボーナス。
+const STAGES = [
+    {
+        par: 120, map: [
+            "                  ",
+            "                  ",
+            "   $          $   ",
+            "                  ",
+            "     ###  ###     ",
+            "     #      #     ",
+            "         $        ",
+            "                  ",
+            "                  ",
+            "   $    LR    $   ",
+            "                  ",
+            "                  ",
+        ],
+    },
+    {
+        par: 150, map: [
+            "                  ",
+            "                  ",
+            "   $    $     $   ",
+            "                  ",
+            "                  ",
+            "   ####    ####   ",
+            "                  ",
+            "                  ",
+            " $      LR      $ ",
+            "                  ",
+            "    $        $    ",
+            "                  ",
+        ],
+    },
+    {
+        par: 170, map: [
+            "                  ",
+            "  $     $      $  ",
+            "                  ",
+            "    ####  ####    ",
+            "    #        #    ",
+            "    #  $     #    ",
+            "  $            $  ",
+            "    #        #    ",
+            "    ##      ##    ",
+            "        LR        ",
+            "  $            $  ",
+            "                  ",
+        ],
+    },
+    {
+        par: 220, map: [
+            "                  ",
+            "                  ",
+            "  $    $    $  $  ",
+            "                  ",
+            "                  ",
+            "#####  ####  #####",
+            "                  ",
+            " $              $ ",
+            "   #    LR    #   ",
+            "   #          #   ",
+            " $    $    $    $ ",
+            "                  ",
+        ],
+    },
+]
+
+const key = (x, y) => y * COLS + x
+
+const parseStage = ({map}) => {
+    const walls = new Set()
+    const treasures = new Set()
+    const feet = {}
+    map.forEach((row, y) => [...row].forEach((c, x) => {
+        if (c === "#") walls.add(key(x, y))
+        if (c === "$") treasures.add(key(x, y))
+        if (c === "L" || c === "R") feet[c] = {x, y}
+    }))
+    return {walls, treasures, feet}
+}
+
+const isOpen = (walls, {x, y}) =>
+    x >= 0 && x < COLS && y >= 0 && y < ROWS && !walls.has(key(x, y))
+
+// pivotを軸に、footを周囲8マス上でstepだけ回した位置(+1:時計回り、-1:反時計回り)。
+const rotate = (foot, pivot, step) => {
+    const i = DIRS.findIndex(([dx, dy]) => dx === foot.x - pivot.x && dy === foot.y - pivot.y)
+    const [dx, dy] = DIRS[(i + step + 8) % 8]
+    return {x: pivot.x + dx, y: pivot.y + dy}
+}
+
+// Lは時計回り、Rは反時計回りに進む。進めなければ逆回転で1歩下がる。
+const decideStep = (walls, feet, name) => {
+    const foot = feet[name]
+    const pivot = feet[name === "L" ? "R" : "L"]
+    const step = name === "L" ? 1 : -1
+    const forward = rotate(foot, pivot, step)
+    if (isOpen(walls, forward)) return {result: "walk", to: forward}
+    const back = rotate(foot, pivot, -step)
+    if (isOpen(walls, back)) return {result: "back", to: back}
+    return {result: "stuck", to: foot}
+}
+// </core>
+
+const $ = (id) => document.getElementById(id)
+const CLEAR_WAIT = 2400
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+
+// ---- サウンド ----
+let audio = null
+let soundOn = true
+
+// 音の再生はユーザー操作のあとでないと許可されない。
+const unlockAudio = () => {
+    if (!soundOn || !window.AudioContext) return
+    audio ??= new AudioContext()
+    if (audio.state !== "running") audio.resume().catch(() => {})
+}
+
+// notes: [周波数, 開始(秒), 長さ(秒)]
+const play = (type, volume, notes) => {
+    if (!soundOn) return
+    unlockAudio()
+    if (!audio) return
+    for (const [frequency, start, length] of notes) {
+        const from = audio.currentTime + start
+        const osc = audio.createOscillator()
+        const gain = audio.createGain()
+        osc.type = type
+        osc.frequency.value = frequency
+        gain.gain.setValueAtTime(volume, from)
+        gain.gain.setValueAtTime(volume, from + length * 0.7)
+        gain.gain.linearRampToValueAtTime(0, from + length)
+        osc.connect(gain).connect(audio.destination)
+        osc.start(from)
+        osc.stop(from + length)
+    }
+}
+
+const SOUND = {
+    L: () => play("square", 0.05, [[523, 0, 0.05]]),
+    R: () => play("square", 0.05, [[659, 0, 0.05]]),
+    error: () => play("sawtooth", 0.09, [[98, 0, 0.18]]),
+    treasure: () => play("triangle", 0.16, [[1047, 0, 0.07], [1319, 0.07, 0.07], [1568, 0.14, 0.14]]),
+    clear: () => play("square", 0.06, [
+        [523, 0.2, 0.11], [659, 0.32, 0.11], [784, 0.44, 0.11], [1047, 0.56, 0.4],
+    ]),
+    allClear: () => play("square", 0.06, [
+        [523, 0.2, 0.11], [523, 0.32, 0.11], [523, 0.44, 0.11], [659, 0.56, 0.22], [587, 0.8, 0.11],
+        [659, 0.92, 0.11], [784, 1.04, 0.3], [1047, 1.38, 0.6],
+    ]),
+}
+
+// ---- ゲームの状態 ----
+const game = {
+    stage: 0,
+    score: 0,
+    // ステージ開始時のスコア。RESETでここへ戻す。
+    baseScore: 0,
+    steps: 0,
+    walls: new Set(),
+    treasures: new Set(),
+    feet: {},
+    // play: 操作中 / clear: 次のステージ待ち / end: 全面クリア
+    phase: "play",
+    timer: 0,
+}
+
+const cells = Array.from({length: COLS * ROWS}, () => {
+    const cell = document.createElement("div")
+    cell.className = "cell"
+    $("board").append(cell)
+    return cell
+})
+
+const render = () => {
+    const {walls, treasures, feet} = game
+    cells.forEach((cell, k) => {
+        const foot = ["L", "R"].find((name) => key(feet[name].x, feet[name].y) === k)
+        const type = foot ? "foot" : walls.has(k) ? "wall" : treasures.has(k) ? "treasure" : ""
+        cell.className = `cell ${type}`
+        cell.textContent = foot ?? {wall: "#", treasure: "$"}[type] ?? "·"
+        delete cell.dataset.next
+    })
+    if (game.phase === "play") {
+        for (const name of ["L", "R"]) {
+            const {result, to} = decideStep(walls, feet, name)
+            if (result === "walk") {
+                const {dataset} = cells[key(to.x, to.y)]
+                dataset.next = (dataset.next ?? "") + name
+            }
+        }
+    }
+    $("hud-stage").textContent = `STAGE ${game.stage + 1}`
+    $("hud-score").textContent = `SCORE ${String(game.score).padStart(5, "0")}`
+    $("hud-rest").textContent = `$ ${treasures.size}`
+    $("hud-step").textContent = `STEP ${game.steps}/${STAGES[game.stage].par}`
+    for (const button of document.querySelectorAll("[data-stage]")) {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.stage) === game.stage))
+    }
+}
+
+const say = (text) => {
+    $("message").textContent = text
+}
+
+const showBanner = (text) => {
+    $("banner").textContent = text
+    $("banner").hidden = !text
+}
+
+const startStage = (stage, score) => {
+    clearTimeout(game.timer)
+    Object.assign(game, parseStage(STAGES[stage]), {
+        stage, score, baseScore: score, steps: 0, phase: "play",
+    })
+    showBanner("")
+    say("GET ALL $ !")
+    render()
+}
+
+const reset = () => {
+    if (game.phase === "clear") return
+    if (game.phase === "end") startStage(0, 0)
+    else startStage(game.stage, game.baseScore)
+}
+
+const clearStage = () => {
+    const bonus = Math.max(0, STAGES[game.stage].par - game.steps) * 10
+    game.score += bonus
+    if (game.stage === STAGES.length - 1) {
+        game.phase = "end"
+        SOUND.allClear()
+        showBanner(`ALL STAGES CLEAR!\nBONUS +${bonus}\nSCORE ${game.score}`)
+        say("PRESS RESET TO PLAY AGAIN")
+        return
+    }
+    game.phase = "clear"
+    SOUND.clear()
+    showBanner(`STAGE ${game.stage + 1} CLEAR!\nBONUS +${bonus}`)
+    say(`NEXT: STAGE ${game.stage + 2}`)
+    game.timer = setTimeout(() => startStage(game.stage + 1, game.score), CLEAR_WAIT)
+}
+
+const bump = () => {
+    SOUND.error()
+    if (reducedMotion.matches) return
+    $("screen").animate([
+        {transform: "translateX(0)", filter: "brightness(1.5)"},
+        {transform: "translateX(-5px)"},
+        {transform: "translateX(5px)"},
+        {transform: "translateX(0)", filter: "brightness(1)"},
+    ], {duration: 160})
+}
+
+const step = (name) => {
+    if (game.phase !== "play") return
+    const {result, to} = decideStep(game.walls, game.feet, name)
+    if (result === "stuck") {
+        bump()
+        say(`${name}: CAN'T MOVE`)
+        return
+    }
+    game.feet = {...game.feet, [name]: to}
+    game.steps++
+    if (result === "back") {
+        bump()
+        say(`${name}: BUMP! STEP BACK`)
+    } else {
+        say("")
+    }
+    if (game.treasures.delete(key(to.x, to.y))) {
+        game.score += 100
+        SOUND.treasure()
+        say("GOT $ +100")
+        if (game.treasures.size === 0) clearStage()
+    } else if (result === "walk") {
+        SOUND[name]()
+    }
+    render()
+}
+
+// ---- 入力 ----
+const KEYS = {
+    KeyA: "L", KeyZ: "L", ArrowLeft: "L", ShiftLeft: "L",
+    KeyD: "R", KeyM: "R", ArrowRight: "R", ShiftRight: "R",
+    Space: "reset", Backspace: "reset", Enter: "reset", NumpadEnter: "reset",
+}
+
+document.addEventListener("keydown", (e) => {
+    const action = KEYS[e.code]
+    if (!action || e.ctrlKey || e.metaKey || e.altKey) return
+    // Tabキーで選んだボタンやリンクは、Enter / Spaceで普通に押せるようにする。
+    if (action === "reset" && e.target.closest?.("button, a, summary")) return
+    e.preventDefault()
+    if (e.repeat) return
+    if (action === "reset") reset()
+    else step(action)
+})
+
+// 足のボタンは、素早く押せるように押した瞬間に反応させる。
+for (const name of ["L", "R"]) {
+    const button = $(`foot-${name}`)
+    button.addEventListener("pointerdown", (e) => {
+        if (e.button === 0) step(name)
+    })
+    // キーボードや支援技術からの操作(ポインターによるclickはdetailが1以上)
+    button.addEventListener("click", (e) => {
+        if (e.detail === 0) step(name)
+    })
+}
+
+for (const element of document.querySelectorAll("button, summary")) {
+    // マウスで押したあとにフォーカスを残さない(Space / EnterをRESETとして使うため)。
+    element.addEventListener("mousedown", (e) => e.preventDefault())
+}
+
+for (const button of document.querySelectorAll("[data-stage]")) {
+    button.addEventListener("click", () => startStage(Number(button.dataset.stage), 0))
+}
+
+$("reset").addEventListener("click", reset)
+
+$("sound").addEventListener("click", () => {
+    soundOn = !soundOn
+    $("sound").textContent = `SND:${soundOn ? "ON" : "OFF"}`
+    if (soundOn) SOUND.L()
+    else audio?.suspend()
+})
+
+// タッチ操作では、指を離した時点で初めて音の再生が許可される。
+for (const type of ["pointerup", "keydown"]) {
+    document.addEventListener(type, unlockAudio)
+}
+
+startStage(0, 0)
+</script>
+</body>
+</html>

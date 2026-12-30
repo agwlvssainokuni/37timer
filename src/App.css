@@ -161,10 +161,16 @@
     display: inline-block;
 }
 
-.copyright {
+.footer {
     margin-top: auto;
     padding-top: 1rem;
     font-size: 0.8125rem;
     text-align: center;
     color: var(--text-sub);
+}
+
+.footer a {
+    display: inline-block;
+    padding: 0.5rem;
+    color: var(--clover-ink);
 }

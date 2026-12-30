@@ -108,7 +108,9 @@ const App = () => {
                     }
                 </div>
             </main>
-            <footer className={"copyright"}>
+            <footer className={"footer"}>
+                <a href={"/lr.html"}>おまけ：二足歩行パズル「LR」</a>
+                <br/>
                 Copyright &copy;, 2025,2026, {import.meta.env.VITE_COPYRIGHT_HOLDER ?? "agwlvssainokuni"}
             </footer>
         </div>
