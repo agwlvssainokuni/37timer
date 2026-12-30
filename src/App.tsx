@@ -29,6 +29,7 @@ import {
     parseISO,
     startOfToday
 } from "date-fns"
+import EasterEgg from "./EasterEgg.tsx"
 
 const App = () => {
     const [birthday, setBirthday] = useState("")
@@ -70,7 +71,7 @@ const App = () => {
         <Container maxWidth={"sm"}>
             <Container>
                 <Typography variant={"h4"} sx={{marginTop: 2, marginBottom: 2}}>
-                    🍀{yearsOld}🍀 タイマー
+                    <EasterEgg>🍀{yearsOld}🍀 タイマー</EasterEgg>
                 </Typography>
             </Container>
             <Container>
