@@ -15,7 +15,7 @@
  */
 
 import {type CSSProperties, useState} from "react"
-import {useParams} from "react-router-dom"
+import {Navigate, useParams} from "react-router-dom"
 import {
     addMonths,
     addYears,
@@ -42,7 +42,8 @@ const App = () => {
         days: number,
         fullDays: number,
     }>()
-    const {yearsOld = "37"} = useParams<{ yearsOld: string }>()
+    const {yearsOld: yearsOldParam = "37"} = useParams<{ yearsOld: string }>()
+    const yearsOld = Number(yearsOldParam)
 
     const handleBirthday = (v: string) => {
         setBirthday(v)
@@ -55,7 +56,7 @@ const App = () => {
         }
 
         // 37歳の誕生日を算出。
-        const bd37th = addYears(bd, Number.parseInt(yearsOld))
+        const bd37th = addYears(bd, yearsOld)
         setBirthday37th(bd37th)
 
         // 37歳の誕生日までの期間を算出。
@@ -66,6 +67,11 @@ const App = () => {
         const days = differenceInDays(bd37th, addMonths(addYears(today, years), months))
         const fullDays = differenceInDays(bd37th, today)
         setDuration37th({past, years, months, days, fullDays})
+    }
+
+    // 年齢は数字1〜3桁だけを受け付ける。それ以外は日付を計算できないため、トップへ移動する。
+    if (!/^\d{1,3}$/.test(yearsOldParam)) {
+        return <Navigate to={"/"} replace/>
     }
 
     const past = duration37th?.past ?? false
