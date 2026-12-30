@@ -14,9 +14,8 @@
  * limitations under the License.
  */
 
-import {useState} from "react"
+import {type CSSProperties, useState} from "react"
 import {useParams} from "react-router-dom"
-import {Container, Stack, TextField, Typography} from "@mui/material"
 import {
     addMonths,
     addYears,
@@ -30,6 +29,7 @@ import {
     startOfToday
 } from "date-fns"
 import EasterEgg from "./EasterEgg.tsx"
+import "./App.css"
 
 const App = () => {
     const [birthday, setBirthday] = useState("")
@@ -67,70 +67,51 @@ const App = () => {
         setDuration37th({past, years, months, days, fullDays})
     }
 
+    const past = duration37th?.past ?? false
+    const fullDays = duration37th ? Math.abs(duration37th.fullDays).toLocaleString("ja-JP") : "?"
+
     return (
-        <Container maxWidth={"sm"}>
-            <Container>
-                <Typography variant={"h4"} sx={{marginTop: 2, marginBottom: 2}}>
-                    <EasterEgg>🍀{yearsOld}🍀 タイマー</EasterEgg>
-                </Typography>
-            </Container>
-            <Container>
-                <Stack sx={{marginTop: 4, marginBottom: 4}}>
-                    <TextField
-                        variant={"outlined"}
-                        size={"small"}
-                        helperText={"生年月日を入力してください。"}
-                        type={"date"}
-                        value={birthday}
-                        onChange={(e) => handleBirthday(e.target.value)}
-                    />
-                </Stack>
-            </Container>
-            <Container>
-                <Stack spacing={2} sx={{marginBottom: 4}}>
-                    <Typography variant={"h5"} sx={{textAlign: "center"}}>
-                        {!birthday37th ?
-                            `${yearsOld}歳 の誕生日を計算します。` :
-                            lightFormat(
-                                birthday37th,
-                                `${yearsOld}歳 の誕生日は yyyy年MM月dd日 です。`
-                            )
-                        }
-                    </Typography>
-                    <Typography variant={"h5"} sx={{textAlign: "center"}}>
-                        {!duration37th ?
-                            `${yearsOld}歳 までの年月日数を計算します。` :
-                            duration37th.past ?
-                                `${yearsOld}歳 と ` +
-                                `${-duration37th.years}年 ` +
-                                `${-duration37th.months}か月 ` +
-                                `${-duration37th.days}日 です。`
-                                :
-                                `${yearsOld}歳 まで ` +
-                                `${duration37th.years}年 ` +
-                                `${duration37th.months}か月 ` +
-                                `${duration37th.days}日 です。`
-                        }
-                    </Typography>
-                    <Typography variant={"h5"} sx={{textAlign: "center"}}>
-                        {!duration37th ?
-                            `${yearsOld}歳 までの日数を計算します。` :
-                            duration37th.past ?
-                                `${yearsOld}歳 と ` +
-                                `${-duration37th.fullDays}日 です。`
-                                :
-                                `${yearsOld}歳 まで ` +
-                                `${duration37th.fullDays}日 です。`
-                        }
-                    </Typography>
-                </Stack>
-            </Container>
-            <Container>
-                <Typography sx={{marginTop: 1, marginBottom: 1, textAlign: "center"}}>
-                    Copyright &copy;, 2025,2026, {import.meta.env.VITE_COPYRIGHT_HOLDER ?? "agwlvssainokuni"}
-                </Typography>
-            </Container>
-        </Container>
+        <div className={"page"}>
+            <h1 className={"title"}>
+                <EasterEgg>🍀{yearsOld}🍀 タイマー</EasterEgg>
+            </h1>
+            <label className={"birthday"}>
+                生年月日
+                <input
+                    type={"date"}
+                    value={birthday}
+                    onChange={(e) => handleBirthday(e.target.value)}
+                />
+            </label>
+            <main className={past ? "calendar past" : "calendar"} aria-live={"polite"}>
+                <p className={"calendar-head"}>{yearsOld}歳{past ? "と" : "まで"}</p>
+                <p className={"calendar-days"}>
+                    <span className={"calendar-number"} style={{"--chars": Math.max(fullDays.length, 5)} as CSSProperties}>
+                        {fullDays}
+                    </span>
+                    <span className={"calendar-unit"}>日</span>
+                </p>
+                <div className={"calendar-detail"}>
+                    {birthday37th && duration37th ?
+                        <>
+                            <p className={"calendar-ymd"}>
+                                {Math.abs(duration37th.years)}年{" "}
+                                {Math.abs(duration37th.months)}か月{" "}
+                                {Math.abs(duration37th.days)}日
+                            </p>
+                            <p className={"calendar-date"}>
+                                {yearsOld}歳の誕生日は{" "}
+                                <span>{lightFormat(birthday37th, "yyyy年MM月dd日")} です。</span>
+                            </p>
+                        </> :
+                        <p className={"calendar-date"}>生年月日を入力してください。</p>
+                    }
+                </div>
+            </main>
+            <footer className={"copyright"}>
+                Copyright &copy;, 2025,2026, {import.meta.env.VITE_COPYRIGHT_HOLDER ?? "agwlvssainokuni"}
+            </footer>
+        </div>
     )
 }
 

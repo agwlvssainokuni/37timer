@@ -15,7 +15,8 @@
  */
 
 import {type CSSProperties, type MouseEvent, type ReactNode, useEffect, useRef, useState} from "react"
-import {Box, keyframes, Portal} from "@mui/material"
+import {createPortal} from "react-dom"
+import "./EasterEgg.css"
 
 // タイトルを7回連続でタップすると、クローバー30個と餃子7皿(計37個)が降る。
 const TAP_COUNT = 7
@@ -27,11 +28,6 @@ const ITEMS = [
 const MAX_DELAY = 2000
 const MIN_DURATION = 3000
 const MAX_DURATION = 5000
-
-const fall = keyframes`
-    from { transform: translateY(-150px) rotate(0deg); }
-    to { transform: translateY(105vh) rotate(var(--spin)); }
-`
 
 type Piece = {
     src: string,
@@ -83,36 +79,21 @@ const EasterEgg = ({children}: { children: ReactNode }) => {
 
     return (
         <>
-            <Box component={"span"} onClick={handleClick}
-                 sx={{userSelect: "none", touchAction: "manipulation"}}>
-                {children}
-            </Box>
-            {pieces.length > 0 &&
-                <Portal>
-                    <Box aria-hidden sx={{
-                        position: "fixed",
-                        inset: 0,
-                        overflow: "hidden",
-                        pointerEvents: "none",
-                        zIndex: "tooltip",
-                        "& img": {
-                            position: "absolute",
-                            top: 0,
-                            animation: `${fall} linear both`,
-                        },
-                    }}>
-                        {pieces.map((p, i) =>
-                            <img key={i} src={p.src} alt={""} style={{
-                                left: `${p.left}%`,
-                                width: p.size,
-                                animationDelay: `${p.delay}ms`,
-                                animationDuration: `${p.duration}ms`,
-                                "--spin": `${p.spin}deg`,
-                            } as CSSProperties}/>
-                        )}
-                    </Box>
-                </Portal>
-            }
+            <span className={"easter-egg"} onClick={handleClick}>{children}</span>
+            {pieces.length > 0 && createPortal(
+                <div className={"easter-egg-shower"} aria-hidden>
+                    {pieces.map((p, i) =>
+                        <img key={i} src={p.src} alt={""} style={{
+                            left: `${p.left}%`,
+                            width: p.size,
+                            animationDelay: `${p.delay}ms`,
+                            animationDuration: `${p.duration}ms`,
+                            "--spin": `${p.spin}deg`,
+                        } as CSSProperties}/>
+                    )}
+                </div>,
+                document.body
+            )}
         </>
     )
 }
