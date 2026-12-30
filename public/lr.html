@@ -51,7 +51,8 @@ body {
     grid-template-areas: "screen screen" "left right" "tools tools" "help help";
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
-    width: min(100%, 44rem, 78dvh);
+    /* 盤面が正方形なので、足のボタンとツールまで1画面に収まる幅にする。 */
+    width: min(100%, 44rem, max(18rem, 83dvh - 12rem));
     margin-inline: auto;
     padding: 0.75rem;
 }
@@ -65,6 +66,7 @@ body {
 /* ---- CRTモニター ---- */
 .screen {
     position: relative;
+    container-type: inline-size;
     overflow: hidden;
     padding: clamp(0.5rem, 2.5vw, 1.25rem);
     border: clamp(6px, 1.5vw, 12px) solid #22261f;
@@ -95,7 +97,7 @@ h1 {
     justify-content: space-between;
     gap: 0 1em;
     margin-bottom: 0.5rem;
-    font-size: clamp(0.75rem, 3.4vw, 1.125rem);
+    font-size: clamp(0.75rem, 4cqw, 1.125rem);
     white-space: pre;
 }
 
@@ -152,7 +154,7 @@ h1 {
 .message {
     min-height: 1.4em;
     margin: 0.5rem 0 0;
-    font-size: clamp(0.75rem, 3.4vw, 1.125rem);
+    font-size: clamp(0.75rem, 4cqw, 1.125rem);
     text-align: center;
 }
 
@@ -165,7 +167,7 @@ h1 {
     max-width: 88%;
     padding: 0.75em 1.25em;
     border: 2px solid var(--green);
-    font-size: clamp(1rem, 4.5vw, 1.75rem);
+    font-size: clamp(1rem, 5.5cqw, 1.75rem);
     text-align: center;
     white-space: pre-line;
     color: var(--hi);
@@ -216,13 +218,23 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 
 .tools {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.5rem;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.5rem 0.25rem;
     font-size: 0.875rem;
 }
 
 .tools .wide {
-    grid-column: span 2;
+    grid-column: span 4;
+}
+
+.tools [data-stage] {
+    padding: 0;
+    line-height: 1.2;
+}
+
+.tools small {
+    display: block;
+    font-size: 0.5625rem;
 }
 
 /* ---- 説明 ---- */
@@ -254,7 +266,7 @@ a {
 @media (orientation: landscape) and (max-height: 520px) {
     .game {
         grid-template-areas: "left screen right" "tools tools tools" "help help help";
-        grid-template-columns: 1fr min(66vw, 118dvh) 1fr;
+        grid-template-columns: 1fr min(66vw, 100dvh - 3.75rem) 1fr;
         width: 100%;
     }
 
@@ -264,6 +276,7 @@ a {
     }
 
     .hud, .message {
+        gap: 0 0.5em;
         margin-block: 0.125rem;
         font-size: 0.75rem;
     }
@@ -293,10 +306,14 @@ a {
     <button type="button" class="foot-button" id="foot-R">R FOOT<small>D / M / → / 右Shift</small></button>
 
     <div class="tools">
-        <button type="button" data-stage="0">STAGE 1</button>
-        <button type="button" data-stage="1">STAGE 2</button>
-        <button type="button" data-stage="2">STAGE 3</button>
-        <button type="button" data-stage="3">STAGE 4</button>
+        <button type="button" data-stage="0"><small>STAGE</small>1</button>
+        <button type="button" data-stage="1"><small>STAGE</small>2</button>
+        <button type="button" data-stage="2"><small>STAGE</small>3</button>
+        <button type="button" data-stage="3"><small>STAGE</small>4</button>
+        <button type="button" data-stage="4"><small>STAGE</small>5</button>
+        <button type="button" data-stage="5"><small>STAGE</small>6</button>
+        <button type="button" data-stage="6"><small>STAGE</small>7</button>
+        <button type="button" data-stage="7"><small>STAGE</small>8</button>
         <button type="button" class="wide" id="reset">RESET</button>
         <button type="button" class="wide" id="sound">SND:ON</button>
     </div>
@@ -323,14 +340,14 @@ a {
 
 // <core>
 const COLS = 18
-const ROWS = 12
+const ROWS = 18
 // 周囲8マス。北から時計回り。
 const DIRS = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]
 
 // par: 目標歩数。これより少ない歩数でクリアすると、残り1歩につき10点のボーナス。
 const STAGES = [
     {
-        par: 120, map: [
+        par: 175, map: [
             "                  ",
             "                  ",
             "   $          $   ",
@@ -343,10 +360,16 @@ const STAGES = [
             "   $    LR    $   ",
             "                  ",
             "                  ",
+            "     #      #     ",
+            "     ###  ###     ",
+            "                  ",
+            "   $          $   ",
+            "                  ",
+            "                  ",
         ],
     },
     {
-        par: 150, map: [
+        par: 195, map: [
             "                  ",
             "                  ",
             "   $    $     $   ",
@@ -359,10 +382,16 @@ const STAGES = [
             "                  ",
             "    $        $    ",
             "                  ",
+            "      ######      ",
+            "                  ",
+            "                  ",
+            "   $    $     $   ",
+            "  ###        ###  ",
+            "                  ",
         ],
     },
     {
-        par: 170, map: [
+        par: 260, map: [
             "                  ",
             "  $     $      $  ",
             "                  ",
@@ -375,10 +404,16 @@ const STAGES = [
             "        LR        ",
             "  $            $  ",
             "                  ",
+            "    ####  ####    ",
+            "    #        #    ",
+            "  $ #     $  # $  ",
+            "    #        #    ",
+            "    ##########    ",
+            "                  ",
         ],
     },
     {
-        par: 220, map: [
+        par: 350, map: [
             "                  ",
             "                  ",
             "  $    $    $  $  ",
@@ -390,6 +425,100 @@ const STAGES = [
             "   #    LR    #   ",
             "   #          #   ",
             " $    $    $    $ ",
+            "                  ",
+            "#####  ####  #####",
+            "                  ",
+            "   #          #   ",
+            " $ #   $  $   # $ ",
+            "                  ",
+            "                  ",
+        ],
+    },
+    {
+        par: 250, map: [
+            "                  ",
+            " $      $       $ ",
+            "    ###    ###    ",
+            "   ##### $#####   ",
+            "   #####  #####   ",
+            " $  ####  ####  $ ",
+            "      ##  ##      ",
+            "                  ",
+            " $      LR      $ ",
+            "                  ",
+            "      ##  ##      ",
+            " $  ####  ####  $ ",
+            "   #####  #####   ",
+            "   #####$ #####   ",
+            "    ###    ###    ",
+            "                  ",
+            " $       $      $ ",
+            "                  ",
+        ],
+    },
+    {
+        par: 260, map: [
+            "                  ",
+            "  $     $      $  ",
+            "                  ",
+            "    ##  ##  ##    ",
+            "    ##  ##  ##    ",
+            "                  ",
+            "  $   $    $   $  ",
+            "                  ",
+            "    ##  LR  ##    ",
+            "    ##      ##    ",
+            "                  ",
+            "  $   $    $   $  ",
+            "                  ",
+            "    ##  ##  ##    ",
+            "    ##  ##  ##    ",
+            "                  ",
+            "  $      $     $  ",
+            "                  ",
+        ],
+    },
+    {
+        par: 320, map: [
+            "                  ",
+            " $              $ ",
+            "                  ",
+            "   ###############",
+            "   #              ",
+            "   # $          $ ",
+            "   #              ",
+            "   #   ########   ",
+            "   #   #      #   ",
+            "   #   #  LR  #   ",
+            "   #   #      #   ",
+            "   #          #   ",
+            "   # $      $ #   ",
+            "   #          #   ",
+            "   ############   ",
+            "                  ",
+            " $              $ ",
+            "                  ",
+        ],
+    },
+    {
+        par: 360, map: [
+            " $              $ ",
+            "                  ",
+            "  ######  ######  ",
+            "       #  #    #  ",
+            "       #       #  ",
+            "     $ #     $ #  ",
+            "       #       #  ",
+            "       #      ##  ",
+            "   #####      #   ",
+            "       # $    # $ ",
+            "       #     ##   ",
+            "     $ #     #    ",
+            "       #     #    ",
+            "       #  $  #    ",
+            "  ######     #    ",
+            "                  ",
+            " $      LR      $ ",
             "                  ",
         ],
     },
