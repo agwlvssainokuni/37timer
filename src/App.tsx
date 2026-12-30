@@ -28,6 +28,7 @@ import {
     parseISO,
     startOfToday
 } from "date-fns"
+import CalendarHoles from "./CalendarHoles.tsx"
 import EasterEgg from "./EasterEgg.tsx"
 import "./App.css"
 
@@ -84,7 +85,10 @@ const App = () => {
                 />
             </label>
             <main className={past ? "calendar past" : "calendar"} aria-live={"polite"}>
-                <p className={"calendar-head"}>{yearsOld}歳{past ? "と" : "まで"}</p>
+                <p className={"calendar-head"}>
+                    {yearsOld}歳{past ? "と" : "まで"}
+                    <CalendarHoles/>
+                </p>
                 <p className={"calendar-days"}>
                     <span className={"calendar-number"} style={{"--chars": Math.max(fullDays.length, 5)} as CSSProperties}>
                         {fullDays}
@@ -108,9 +112,7 @@ const App = () => {
                     }
                 </div>
             </main>
-            <footer className={"footer"}>
-                <a href={"/lr.html"}>おまけ：二足歩行パズル「LR」</a>
-                <br/>
+            <footer className={"copyright"}>
                 Copyright &copy;, 2025,2026, {import.meta.env.VITE_COPYRIGHT_HOLDER ?? "agwlvssainokuni"}
             </footer>
         </div>

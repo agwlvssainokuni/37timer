@@ -90,25 +90,33 @@
     background: var(--accent);
 }
 
-/* 綴じ穴 */
-.calendar-head::before,
-.calendar-head::after {
-    content: "";
+/* 綴じ穴。見た目より広い範囲でタップを受け付ける。 */
+.calendar-hole {
     position: absolute;
-    top: 50%;
+    inset-block: 0;
+    display: grid;
+    place-items: center;
+    width: 3.875rem;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.calendar-hole::before {
+    content: "";
     width: 0.875rem;
     height: 0.875rem;
     border-radius: 50%;
     background: var(--bg);
-    transform: translateY(-50%);
 }
 
-.calendar-head::before {
-    left: 1.5rem;
+.calendar-hole.left {
+    left: 0;
 }
 
-.calendar-head::after {
-    right: 1.5rem;
+.calendar-hole.right {
+    right: 0;
 }
 
 .calendar-days {
@@ -161,16 +169,10 @@
     display: inline-block;
 }
 
-.footer {
+.copyright {
     margin-top: auto;
     padding-top: 1rem;
     font-size: 0.8125rem;
     text-align: center;
     color: var(--text-sub);
-}
-
-.footer a {
-    display: inline-block;
-    padding: 0.5rem;
-    color: var(--clover-ink);
 }
