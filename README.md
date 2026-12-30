@@ -1,32 +1,46 @@
-# React + TypeScript + Vite
+# 🍀37🍀 タイマー
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 
-Currently, two official plugins are available:
+生年月日を入力すると、37歳の誕生日までの日数（過ぎていれば、過ぎてからの日数）を日めくりカレンダー風に表示します。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**公開ページ**: <https://noragw.github.io/>
 
-## React Compiler
+- URL に年齢を付けると、37歳以外も計算できます（例: <https://noragw.github.io/40>）。
+- 配色は、端末のライト／ダーク設定に合わせて切り替わります。
+- 何か隠れているかもしれません。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 開発
 
-## Expanding the Oxlint configuration
+Node.js 20.19 以上の 20 系、または 22.12 以上が必要です。
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm ci          # 依存ライブラリのインストール
+npm run dev     # 開発サーバー
+npm run lint    # 静的解析
+npm run build   # dist/ にビルド
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+フッターの著作権者名は、`.env` の `VITE_COPYRIGHT_HOLDER` で変更できます。
+
+## デプロイ
+
+`<アカウント>/<アカウント>.github.io` リポジトリの `gh-pages` ブランチに公開します。
+
+```sh
+npm run build
+GITHUB_ACCOUNT=<アカウント> npm run deploy
+```
+
+`/40` などを直接開けるように、ビルド時に `index.html` を `404.html` としてもコピーしています。
+
+## 画像の出典
+
+[いらすとや](https://www.irasutoya.com/)（詳細は [`public/imagesource.txt`](public/imagesource.txt)）
+
+## ライセンス
+
+[Apache License 2.0](LICENSE)
