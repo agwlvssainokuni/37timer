@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 agwlvssainokuni
+ * Copyright 2025,2026 agwlvssainokuni
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -126,7 +126,7 @@ const App = () => {
             </Container>
             <Container>
                 <Typography sx={{marginTop: 1, marginBottom: 1, textAlign: "center"}}>
-                    Copyright &copy;, 2025, {import.meta.env.VITE_COPYRIGHT_HOLDER ?? "agwlvssainokuni"}
+                    Copyright &copy;, 2025,2026, {import.meta.env.VITE_COPYRIGHT_HOLDER ?? "agwlvssainokuni"}
                 </Typography>
             </Container>
         </Container>
