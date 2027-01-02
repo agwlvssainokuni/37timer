@@ -19,26 +19,3 @@
     -webkit-user-select: none;
     touch-action: manipulation;
 }
-
-.easter-egg-shower {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.easter-egg-shower img {
-    position: absolute;
-    top: 0;
-    animation: easter-egg-fall linear both;
-}
-
-@keyframes easter-egg-fall {
-    from {
-        transform: translateY(-150px) rotate(0deg);
-    }
-    to {
-        transform: translateY(105vh) rotate(var(--spin));
-    }
-}

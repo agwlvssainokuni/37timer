@@ -79,6 +79,41 @@
     --accent-ink: var(--gyoza-ink);
 }
 
+/* 誕生日当日。日めくりカレンダーの祝日にならって赤にする。 */
+.calendar.birthday-today {
+    --accent: var(--holiday);
+    --accent-ink: var(--holiday-ink);
+}
+
+/* カレンダーの下の空きに収まる大きさにする。 */
+.birthday-cake {
+    align-self: center;
+    width: auto;
+    height: clamp(7rem, 100svh - 36rem, 13rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .birthday-today .calendar-days {
+        animation: birthday-pop 0.7s ease-out;
+    }
+
+    .birthday-cake {
+        animation: birthday-pop 0.7s 0.3s ease-out backwards;
+    }
+}
+
+@keyframes birthday-pop {
+    from {
+        transform: scale(0);
+    }
+    60% {
+        transform: scale(1.15);
+    }
+    80% {
+        transform: scale(0.95);
+    }
+}
+
 .calendar-head {
     position: relative;
     margin: -1px -1px 0;

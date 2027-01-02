@@ -23,6 +23,7 @@ import {
     differenceInMonths,
     differenceInYears,
     isPast,
+    isToday,
     isValid,
     lightFormat,
     parseISO,
@@ -30,23 +31,30 @@ import {
 } from "date-fns"
 import CalendarHoles from "./CalendarHoles.tsx"
 import EasterEgg from "./EasterEgg.tsx"
+import useShower from "./useShower.tsx"
 import "./App.css"
+
+// 誕生日当日に降らせる紙吹雪の枚数。
+const BIRTHDAY_CONFETTI = 74
 
 const App = () => {
     const [birthday, setBirthday] = useState("")
     const [birthday37th, setBirthday37th] = useState<Date>()
     const [duration37th, setDuration37th] = useState<{
         past: boolean,
+        onTheDay: boolean,
         years: number,
         months: number,
         days: number,
         fullDays: number,
     }>()
+    const {shower, startShower, stopShower} = useShower()
     const {yearsOld: yearsOldParam = "37"} = useParams<{ yearsOld: string }>()
     const yearsOld = Number(yearsOldParam)
 
     const handleBirthday = (v: string) => {
         setBirthday(v)
+        stopShower()
 
         const bd = parseISO(v)
         if (!isValid(bd)) {
@@ -66,7 +74,13 @@ const App = () => {
         const months = differenceInMonths(bd37th, addYears(today, years))
         const days = differenceInDays(bd37th, addMonths(addYears(today, years), months))
         const fullDays = differenceInDays(bd37th, today)
-        setDuration37th({past, years, months, days, fullDays})
+        const onTheDay = isToday(bd37th)
+        setDuration37th({past, onTheDay, years, months, days, fullDays})
+
+        // 誕生日当日はお祝いする。
+        if (onTheDay) {
+            startShower(BIRTHDAY_CONFETTI)
+        }
     }
 
     // 年齢は数字1〜3桁だけを受け付ける。それ以外は日付を計算できないため、トップへ移動する。
@@ -75,7 +89,10 @@ const App = () => {
     }
 
     const past = duration37th?.past ?? false
+    const onTheDay = duration37th?.onTheDay ?? false
     const fullDays = duration37th ? Math.abs(duration37th.fullDays).toLocaleString("ja-JP") : "?"
+    // 当日は「0日」の代わりに年齢を大きく表示する。
+    const number = onTheDay ? String(yearsOld) : fullDays
 
     return (
         <div className={"page"}>
@@ -90,34 +107,42 @@ const App = () => {
                     onChange={(e) => handleBirthday(e.target.value)}
                 />
             </label>
-            <main className={past ? "calendar past" : "calendar"} aria-live={"polite"}>
+            <main className={onTheDay ? "calendar birthday-today" : past ? "calendar past" : "calendar"} aria-live={"polite"}>
                 <p className={"calendar-head"}>
-                    {yearsOld}歳{past ? "と" : "まで"}
+                    {onTheDay ? "祝 誕生日" : `${yearsOld}歳${past ? "と" : "まで"}`}
                     <CalendarHoles/>
                 </p>
                 <p className={"calendar-days"}>
-                    <span className={"calendar-number"} style={{"--chars": Math.max(fullDays.length, 5)} as CSSProperties}>
-                        {fullDays}
+                    <span className={"calendar-number"} style={{"--chars": Math.max(number.length, 5)} as CSSProperties}>
+                        {number}
                     </span>
-                    <span className={"calendar-unit"}>日</span>
+                    <span className={"calendar-unit"}>{onTheDay ? "歳" : "日"}</span>
                 </p>
                 <div className={"calendar-detail"}>
                     {birthday37th && duration37th ?
                         <>
                             <p className={"calendar-ymd"}>
-                                {Math.abs(duration37th.years)}年{" "}
-                                {Math.abs(duration37th.months)}か月{" "}
-                                {Math.abs(duration37th.days)}日
+                                {onTheDay ? "お誕生日おめでとう！" : <>
+                                    {Math.abs(duration37th.years)}年{" "}
+                                    {Math.abs(duration37th.months)}か月{" "}
+                                    {Math.abs(duration37th.days)}日
+                                </>}
                             </p>
                             <p className={"calendar-date"}>
-                                {yearsOld}歳の誕生日は{" "}
-                                <span>{lightFormat(birthday37th, "yyyy年MM月dd日")} です。</span>
+                                {onTheDay ? `今日は${yearsOld}歳の誕生日です。` : <>
+                                    {yearsOld}歳の誕生日は{" "}
+                                    <span>{lightFormat(birthday37th, "yyyy年MM月dd日")} です。</span>
+                                </>}
                             </p>
                         </> :
                         <p className={"calendar-date"}>生年月日を入力してください。</p>
                     }
                 </div>
             </main>
+            {onTheDay &&
+                <img className={"birthday-cake"} src={"/birthday_cake.png"} alt={""} width={582} height={600}/>
+            }
+            {shower}
             <footer className={"copyright"}>
                 Copyright &copy;, 2025,2026, {import.meta.env.VITE_COPYRIGHT_HOLDER ?? "agwlvssainokuni"}
             </footer>

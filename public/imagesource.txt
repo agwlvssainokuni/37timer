@@ -5,3 +5,7 @@ flower_clover.png
 food_gyouza_enban.png
     円盤餃子のイラスト
     https://www.irasutoya.com/2019/11/blog-post_936.html
+
+birthday_cake.png
+    誕生日のイラスト「バースデーケーキ」
+    https://www.irasutoya.com/2012/04/blog-post_09.html

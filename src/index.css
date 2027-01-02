@@ -28,6 +28,8 @@
     --clover-ink: #2f7a2a;
     --gyoza: #a4521d;
     --gyoza-ink: #a4521d;
+    --holiday: #c0272d;
+    --holiday-ink: #c0272d;
 
     font-family: system-ui, "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", "Meiryo", sans-serif;
     line-height: 1.6;
@@ -46,6 +48,7 @@
         --text-sub: #a9baa1;
         --clover-ink: #85d06f;
         --gyoza-ink: #f0a36b;
+        --holiday-ink: #ff938c;
     }
 }
 
