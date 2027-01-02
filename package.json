@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --build && vite build && cp dist/index.html dist/404.html",
+    "build": "tsc --build && vite build && vite build --config flight/vite.config.ts && cp dist/index.html dist/404.html",
     "deploy": "gh-pages --dist dist --repo https://github.com/${GITHUB_ACCOUNT}/${GITHUB_ACCOUNT}.github.io",
     "lint": "oxlint",
     "preview": "vite preview",
@@ -16,12 +16,14 @@
     "date-fns": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.4.0",
     "gh-pages": "^6.3.0",
     "oxlint": "^1.100.0",

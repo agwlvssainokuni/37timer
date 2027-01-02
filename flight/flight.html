@@ -1,0 +1,148 @@
+<!doctype html>
+<!--
+  Copyright 2027 agwlvssainokuni
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!--
+  This page bundles three.js (https://threejs.org/).
+  Copyright © 2010-2026 three.js authors, released under the MIT License.
+  https://github.com/mrdoob/three.js/blob/dev/LICENSE
+-->
+<html lang="ja">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+    <meta name="theme-color" content="#06121c"/>
+    <title>CLOVER 37 - 第37飛行隊</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2306121c'/%3E%3Cpath d='M16 4l3 11 10 6v2l-10-2-1 5 3 2v1l-5-1-5 1v-1l3-2-1-5-10 2v-2l10-6z' fill='%2386ffa9'/%3E%3C/svg%3E"/>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud" role="img" aria-label="計器表示"></canvas>
+
+<div id="radio" role="status" hidden>
+    <b id="radio-who"></b>
+    <p id="radio-text"></p>
+</div>
+
+<div id="touch" hidden>
+    <div id="stick-zone">
+        <p class="stick-hint">ここを押して<br/>操縦</p>
+    </div>
+    <div id="stick" hidden><i id="knob"></i></div>
+    <div id="lever" aria-label="スロットル"><span>加速</span><i></i><span>減速</span></div>
+    <button type="button" id="t-missile">ミサイル</button>
+    <button type="button" id="t-gun">機銃</button>
+    <button type="button" id="t-special">特殊</button>
+    <button type="button" id="t-target">目標</button>
+    <button type="button" id="t-view">視点</button>
+</div>
+<button type="button" id="pause" aria-label="一時停止" hidden><i></i><i></i></button>
+
+<main id="menu">
+    <section class="panel" id="title">
+        <header>
+            <p class="unit">第37飛行隊</p>
+            <h1>CLOVER <em>37</em></h1>
+        </header>
+        <div class="missions" id="missions"></div>
+        <div id="settings-home">
+            <div class="settings" id="settings">
+                <div class="choice" role="group" aria-label="操作方法" data-setting="easy">
+                    <span>操作</span>
+                    <button type="button" data-value="true">かんたん</button>
+                    <button type="button" data-value="false">本格</button>
+                </div>
+                <div class="choice" role="group" aria-label="上昇する向き" data-setting="pullUp">
+                    <span>上昇</span>
+                    <button type="button" data-value="true">下に引く</button>
+                    <button type="button" data-value="false">上に倒す</button>
+                </div>
+                <div class="choice" role="group" aria-label="効果音" data-setting="sound">
+                    <span>効果音</span>
+                    <button type="button" data-value="true">ON</button>
+                    <button type="button" data-value="false">OFF</button>
+                </div>
+                <div class="choice" role="group" aria-label="音楽" data-setting="music">
+                    <span>音楽</span>
+                    <button type="button" data-value="true">ON</button>
+                    <button type="button" data-value="false">OFF</button>
+                </div>
+            </div>
+        </div>
+        <details>
+            <summary>あそびかた</summary>
+            <ul>
+                <li>敵を四角い枠で示します。ひし形が重なって赤くなったら、ミサイルを撃つ合図です。</li>
+                <li>敵機は正面や横からのミサイルをかわします。背後に回ると当たりやすくなります。</li>
+                <li>特殊兵装は、前方の敵を最大4つまで同時に狙います。</li>
+                <li>MISSILE ALERT が出たら、急旋回でかわします。減速すると小さく曲がれます。</li>
+                <li>「かんたん」は左右に倒すだけで旋回し、地面が近いと自動で上昇します。「本格」は機体を傾けてから機首を引いて曲がります。</li>
+            </ul>
+            <table>
+                <caption>キーボード</caption>
+                <tbody>
+                <tr><th>矢印 / WASD</th><td>操縦</td><th>E・Shift / Q</th><td>加速 / 減速</td></tr>
+                <tr><th>Space / K</th><td>ミサイル</td><th>F / J</th><td>機銃</td></tr>
+                <tr><th>G / L</th><td>特殊兵装</td><th>T / I</th><td>目標切替（長押しで注視）</td></tr>
+                <tr><th>Z / C</th><td>機首を左右へ</td><th>V ・ P</th><td>視点 ・ 一時停止</td></tr>
+                </tbody>
+            </table>
+        </details>
+        <a href="./">🍀37🍀 タイマーへ戻る</a>
+    </section>
+
+    <section class="panel" id="briefing" hidden>
+        <p class="unit" id="briefing-code"></p>
+        <h2 id="briefing-title"></h2>
+        <p class="text" id="briefing-text"></p>
+        <p class="note" id="briefing-note"></p>
+        <div class="actions">
+            <button type="button" class="primary" id="sortie">出撃</button>
+            <button type="button" data-go="title">戻る</button>
+        </div>
+    </section>
+
+    <section class="panel" id="paused" hidden>
+        <h2>一時停止</h2>
+        <div id="settings-pause"></div>
+        <div class="actions">
+            <button type="button" class="primary" id="resume">再開</button>
+            <button type="button" data-go="retry">最初から</button>
+            <button type="button" data-go="title">タイトルへ</button>
+        </div>
+    </section>
+
+    <section class="panel" id="result" hidden>
+        <p class="unit" id="result-code"></p>
+        <h2 id="result-title"></h2>
+        <p class="rank" id="result-rank"></p>
+        <p class="text" id="result-text"></p>
+        <dl id="result-score"></dl>
+        <div class="actions">
+            <button type="button" class="primary" id="next"></button>
+            <button type="button" data-go="retry" id="again">もう一度</button>
+            <button type="button" data-go="title" id="leave">タイトルへ</button>
+        </div>
+    </section>
+
+    <section class="panel" id="unsupported" hidden>
+        <h2>起動できませんでした</h2>
+        <p class="text">このゲームには、WebGL 2 に対応したブラウザが必要です。</p>
+        <a href="./">🍀37🍀 タイマーへ戻る</a>
+    </section>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

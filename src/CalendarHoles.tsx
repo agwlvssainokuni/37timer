@@ -16,8 +16,14 @@
 
 import {type MouseEvent, useRef} from "react"
 
-// 綴じ穴を左足(L)と右足(R)に見立て、左右交互に3歩ずつタップすると、隠しゲーム「LR」へ移動する。
-const STEPS = "LRLRLR"
+// 左右の綴じ穴を決まった順にタップすると、隠しゲームへ移動する。
+const GAMES = [
+    // 左足(L)と右足(R)に見立て、交互に3歩ずつ歩く。
+    {steps: "LRLRLR", url: "/lr.html"},
+    // 左右の翼に見立て、左へ3回、右へ3回傾ける。
+    {steps: "LLLRRR", url: "/flight.html"},
+]
+const MAX_STEPS = Math.max(...GAMES.map(({steps}) => steps.length))
 const TAP_INTERVAL = 1000
 
 const CalendarHoles = () => {
@@ -26,12 +32,13 @@ const CalendarHoles = () => {
     const handleClick = (foot: "L" | "R") => (e: MouseEvent) => {
         const {steps, last} = taps.current
         const next = (e.timeStamp - last <= TAP_INTERVAL ? steps : "") + foot
-        if (next.endsWith(STEPS)) {
+        const game = GAMES.find(({steps}) => next.endsWith(steps))
+        if (game) {
             taps.current = {steps: "", last: 0}
-            window.location.assign("/lr.html")
+            window.location.assign(game.url)
             return
         }
-        taps.current = {steps: next.slice(-STEPS.length), last: e.timeStamp}
+        taps.current = {steps: next.slice(-MAX_STEPS), last: e.timeStamp}
     }
 
     return (
