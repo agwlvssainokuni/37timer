@@ -22,6 +22,8 @@ const GAMES = [
     {steps: "LRLRLR", url: "/lr.html"},
     // 左右の翼に見立て、左へ3回、右へ3回傾ける。
     {steps: "LLLRRR", url: "/flight.html"},
+    // 右を3回、左を3回見て、周りを警戒する。
+    {steps: "RRRLLL", url: "/royale.html"},
 ]
 const MAX_STEPS = Math.max(...GAMES.map(({steps}) => steps.length))
 const TAP_INTERVAL = 1000

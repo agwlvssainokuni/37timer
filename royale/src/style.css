@@ -1,0 +1,737 @@
+/*
+ * Copyright 2027 agwlvssainokuni
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+:root {
+    color-scheme: dark;
+    --soil: #15180f;
+    --paper: #f4f0e3;
+    --sub: #bdb9a6;
+    --amber: #f0a92e;
+    --leaf: #8fd67c;
+    --red: #ff6f5b;
+    --line: rgb(244 240 227 / 0.22);
+    --shade: rgb(21 24 15 / 0.58);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+
+    font-family: system-ui, "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", "Meiryo", sans-serif;
+    line-height: 1.6;
+    color: var(--paper);
+    background: var(--soil);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+h1, h2, p, dl, dd, ul, ol {
+    margin: 0;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#hud {
+    pointer-events: none;
+}
+
+/* メニューを開いている間は、計器を隠す。 */
+body:has(#menu:not([hidden])) :is(#hud, #play) {
+    visibility: hidden;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible {
+    outline: 3px solid var(--leaf);
+    outline-offset: 2px;
+}
+
+/* ---- 対戦中の表示 ---- */
+#play {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#status {
+    position: absolute;
+    bottom: calc(var(--safe-bottom) + 14px);
+    left: 50%;
+    display: grid;
+    gap: 5px;
+    width: 340px;
+    transform: translateX(-50%);
+}
+
+#goods {
+    min-height: 1.3em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+}
+
+#health {
+    position: relative;
+    height: 14px;
+    border: 1px solid rgb(244 240 227 / 0.6);
+    background: rgb(21 24 15 / 0.5);
+}
+
+#hp, #energy {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    background: var(--paper);
+    transform-origin: left;
+}
+
+#hp.low {
+    background: var(--red);
+}
+
+#energy {
+    top: auto;
+    height: 3px;
+    background: var(--amber);
+}
+
+#slots {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.72fr;
+    gap: 5px;
+}
+
+#slots button {
+    display: grid;
+    align-content: center;
+    min-height: 40px;
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    text-align: center;
+    background: var(--shade);
+}
+
+#slots b {
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#slots span {
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#slots span:empty {
+    display: none;
+}
+
+#slots .on {
+    border-color: var(--amber);
+    box-shadow: inset 0 -3px 0 var(--amber);
+}
+
+#slots .none {
+    opacity: 0.45;
+}
+
+#feed {
+    position: absolute;
+    top: calc(var(--safe-top) + 62px);
+    right: calc(var(--safe-right) + 14px);
+    display: grid;
+    gap: 3px;
+    justify-items: end;
+    padding: 0;
+    font-size: 0.75rem;
+    list-style: none;
+}
+
+#feed li {
+    padding: 1px 8px;
+    border-radius: 2px;
+    background: var(--shade);
+}
+
+#feed .mine {
+    color: var(--soil);
+    font-weight: 700;
+    background: var(--amber);
+}
+
+#notice {
+    position: absolute;
+    top: 21%;
+    left: 50%;
+    width: max-content;
+    max-width: 88vw;
+    padding: 0.375rem 1.125rem;
+    font-weight: 700;
+    text-align: center;
+    text-wrap: balance;
+    word-break: auto-phrase;
+    background: var(--shade);
+    transform: translateX(-50%);
+}
+
+#notice.warn {
+    color: var(--soil);
+    background: var(--amber);
+}
+
+#use {
+    position: absolute;
+    bottom: calc(var(--safe-bottom) + 142px);
+    left: 50%;
+    min-height: 44px;
+    padding: 0.25rem 1.25rem;
+    border: 1px solid var(--amber);
+    border-radius: 3px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: rgb(21 24 15 / 0.76);
+    transform: translateX(-50%);
+}
+
+#map-button {
+    display: none;
+}
+
+#pause {
+    position: absolute;
+    top: calc(var(--safe-top) + 12px);
+    right: calc(var(--safe-right) + 14px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 44px;
+    height: 38px;
+    border: 1px solid rgb(244 240 227 / 0.5);
+    border-radius: 3px;
+    background: var(--shade);
+    pointer-events: auto;
+}
+
+#pause i {
+    width: 4px;
+    height: 15px;
+    background: var(--paper);
+}
+
+/* ---- タッチ操作 ---- */
+#touch {
+    position: absolute;
+    inset: 0;
+    display: none;
+}
+
+.touch :is(#touch, #map-button) {
+    display: block;
+}
+
+.touch :is(#touch > div:not(#stick), #touch button, #slots button, #use, #map-button, #map-close) {
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#stick-zone {
+    position: absolute;
+    inset: 24% 56% 0 0;
+}
+
+#look-zone {
+    position: absolute;
+    inset: 0 0 0 44%;
+}
+
+.stick-hint {
+    position: absolute;
+    bottom: calc(var(--safe-bottom) + 46px);
+    left: calc(var(--safe-left) + 26px);
+    display: grid;
+    place-content: center;
+    width: 112px;
+    height: 112px;
+    border: 2px dashed rgb(244 240 227 / 0.45);
+    border-radius: 50%;
+    font-size: 0.625rem;
+    line-height: 1.5;
+    text-align: center;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+    pointer-events: none;
+}
+
+#stick-zone.used .stick-hint {
+    display: none;
+}
+
+#stick {
+    position: fixed;
+    width: 120px;
+    height: 120px;
+    margin: -60px 0 0 -60px;
+    border: 2px solid rgb(244 240 227 / 0.5);
+    border-radius: 50%;
+    background: rgb(21 24 15 / 0.25);
+}
+
+#stick.run {
+    border-color: var(--amber);
+}
+
+#knob {
+    position: absolute;
+    inset: 34px;
+    border-radius: 50%;
+    background: rgb(244 240 227 / 0.75);
+}
+
+#touch button {
+    position: absolute;
+    right: calc(var(--safe-right) + var(--r));
+    bottom: calc(var(--safe-bottom) + var(--b));
+    width: var(--d);
+    height: var(--d);
+    padding: 0;
+    border: 2px solid rgb(244 240 227 / 0.55);
+    border-radius: 50%;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+    background: rgb(21 24 15 / 0.4);
+}
+
+#touch button.on {
+    color: var(--soil);
+    text-shadow: none;
+    border-color: var(--amber);
+    background: var(--amber);
+}
+
+#touch small {
+    display: block;
+    font-size: 0.6875rem;
+}
+
+#t-fire { --r: 96px; --b: 62px; --d: 78px; font-size: 0.9375rem !important; border-color: var(--amber) !important; }
+#t-aim { --r: 28px; --b: 128px; --d: 58px; }
+#t-jump { --r: 22px; --b: 62px; --d: 54px; }
+#t-crouch { --r: 50px; --b: 6px; --d: 50px; font-size: 0.5625rem !important; }
+#t-reload { --r: 186px; --b: 26px; --d: 46px; }
+#t-heal { --r: 180px; --b: 92px; --d: 46px; }
+#t-grenade { --r: 118px; --b: 152px; --d: 46px; font-size: 0.5625rem !important; }
+
+/* 空にいる間は、地上で使うボタンを隠す。 */
+.sky :is(.ground, #status) {
+    display: none !important;
+}
+
+.over :is(#touch, #use) {
+    display: none !important;
+}
+
+.touch #map-button {
+    position: absolute;
+    top: calc(var(--safe-top) + 10px);
+    left: calc(var(--safe-left) + 10px);
+    width: 112px;
+    height: 112px;
+    border: 0;
+    background: none;
+}
+
+.touch #status {
+    width: 276px;
+}
+
+.touch #use {
+    bottom: calc(var(--safe-bottom) + 108px);
+}
+
+/* 地図を開いている間は、どこに触れても閉じる。 */
+#map-close {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: none;
+}
+
+.mapping :is(#touch, #status, #feed, #use, #notice) {
+    visibility: hidden;
+}
+
+/* ---- メニュー ---- */
+#menu {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    align-items: center;
+    overflow-y: auto;
+    padding:
+        calc(var(--safe-top) + 1.25rem) calc(var(--safe-right) + 1.25rem)
+        calc(var(--safe-bottom) + 1.25rem) calc(var(--safe-left) + 1.25rem);
+    background: linear-gradient(90deg, rgb(21 24 15 / 0.9), rgb(21 24 15 / 0.66) 42%, rgb(21 24 15 / 0) 78%);
+}
+
+.panel {
+    display: grid;
+    gap: 1.125rem;
+    width: min(100%, 29rem);
+}
+
+@media (min-width: 720px) {
+    .panel {
+        margin-left: clamp(0rem, 6vw, 6rem);
+    }
+}
+
+h1 {
+    font-size: clamp(3.5rem, 17vw, 6.5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+}
+
+h1 em {
+    font-style: normal;
+    color: var(--amber);
+}
+
+h2 {
+    font-size: clamp(1.5rem, 5.5vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.3;
+    text-wrap: balance;
+    word-break: auto-phrase;
+}
+
+.lead {
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem 1.25rem;
+}
+
+.settings:has(#auto-fire[hidden]) .slider {
+    grid-column: 1 / -1;
+}
+
+.choice {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    font-size: 0.8125rem;
+}
+
+.choice span {
+    grid-column: 1 / -1;
+    color: var(--sub);
+}
+
+.choice button {
+    grid-row: 2;
+    min-height: 2.5rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    background: rgb(21 24 15 / 0.6);
+}
+
+.choice button + button {
+    border-left: 0;
+}
+
+.choice button[aria-pressed="true"] {
+    font-weight: 700;
+    color: var(--soil);
+    border-color: var(--paper);
+    background: var(--paper);
+}
+
+.wide {
+    grid-column: 1 / -1;
+}
+
+.slider {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    font-size: 0.8125rem;
+    color: var(--sub);
+}
+
+.slider input {
+    width: 100%;
+    min-height: 2.5rem;
+    margin: 0;
+    accent-color: var(--paper);
+}
+
+details {
+    font-size: 0.875rem;
+}
+
+summary {
+    padding-block: 0.375rem;
+    cursor: pointer;
+}
+
+details ul {
+    padding: 0.25rem 0 0.75rem 1.25em;
+    color: var(--sub);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+}
+
+caption {
+    padding-bottom: 0.25rem;
+    font-weight: 700;
+    text-align: left;
+}
+
+th, td {
+    padding: 0.25rem 0.5rem 0.25rem 0;
+    border-top: 1px solid var(--line);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    white-space: nowrap;
+    color: var(--sub);
+}
+
+a {
+    justify-self: start;
+    padding-block: 0.375rem;
+    font-size: 0.875rem;
+    color: var(--leaf);
+}
+
+.text {
+    line-height: 1.8;
+    word-break: auto-phrase;
+}
+
+.note {
+    font-size: 0.875rem;
+    color: var(--sub);
+}
+
+.note:empty {
+    display: none;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+}
+
+.actions button {
+    min-height: 3rem;
+    padding: 0.5rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-weight: 700;
+    background: rgb(21 24 15 / 0.7);
+}
+
+.actions .primary {
+    color: var(--soil);
+    border-color: var(--amber);
+    background: var(--amber);
+}
+
+#start {
+    min-height: 3.5rem;
+    padding-inline: 3rem;
+    font-size: 1.1875rem;
+}
+
+.rank {
+    font-size: 5rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.rank small {
+    font-size: 0.4em;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--sub);
+}
+
+.rank.won {
+    color: var(--amber);
+}
+
+dl {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 0 1.25rem;
+    font-variant-numeric: tabular-nums;
+}
+
+dl div {
+    display: grid;
+}
+
+dt {
+    font-size: 0.8125rem;
+    color: var(--sub);
+}
+
+dd {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* ---- 縦持ちのスマートフォン ---- */
+@media (orientation: portrait) and (max-width: 640px) {
+    #menu {
+        background: linear-gradient(rgb(21 24 15 / 0.3), rgb(21 24 15 / 0.86) 42%);
+    }
+
+    .settings {
+        gap: 0.625rem 0.75rem;
+    }
+
+    .touch #status {
+        bottom: calc(var(--safe-bottom) + 222px);
+        width: 300px;
+    }
+
+    .touch #use {
+        bottom: calc(var(--safe-bottom) + 326px);
+    }
+
+    .stick-hint {
+        left: calc(var(--safe-left) + 10px);
+        width: 104px;
+        height: 104px;
+    }
+
+    #feed {
+        font-size: 0.6875rem;
+    }
+
+    #notice {
+        top: 23%;
+        font-size: 0.875rem;
+    }
+}
+
+/* ---- 横持ちのスマートフォン ---- */
+@media (orientation: landscape) and (max-height: 500px) {
+    #menu {
+        background: linear-gradient(90deg, rgb(21 24 15 / 0.88), rgb(21 24 15 / 0.62));
+    }
+
+    #title {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem 2rem;
+        width: min(100%, 50rem);
+        margin-left: 0;
+    }
+
+    #settings-home {
+        grid-area: 1 / 2 / 4 / 3;
+    }
+
+    #title details {
+        grid-column: 1 / -1;
+    }
+
+    h1 {
+        font-size: 4rem;
+    }
+
+    .panel {
+        gap: 0.75rem;
+    }
+
+    .rank {
+        font-size: 3.5rem;
+    }
+
+    .touch #status {
+        bottom: calc(var(--safe-bottom) + 6px);
+    }
+
+    #goods {
+        font-size: 0.6875rem;
+    }
+
+    #notice {
+        top: 19%;
+        font-size: 0.875rem;
+    }
+
+    #feed {
+        font-size: 0.6875rem;
+    }
+}

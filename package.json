@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --build && vite build && vite build --config flight/vite.config.ts && cp dist/index.html dist/404.html",
+    "build": "tsc --build && vite build && vite build --config flight/vite.config.ts && vite build --config royale/vite.config.ts && cp dist/index.html dist/404.html",
     "deploy": "gh-pages --dist dist --repo https://github.com/${GITHUB_ACCOUNT}/${GITHUB_ACCOUNT}.github.io",
     "lint": "oxlint",
     "preview": "vite preview",

@@ -1,0 +1,164 @@
+<!doctype html>
+<!--
+  Copyright 2027 agwlvssainokuni
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<!--
+  This page bundles three.js (https://threejs.org/).
+  Copyright © 2010-2026 three.js authors, released under the MIT License.
+  https://github.com/mrdoob/three.js/blob/dev/LICENSE
+-->
+<html lang="ja">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+    <meta name="theme-color" content="#15180f"/>
+    <title>LAST 37 - 四つ葉島の37人</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315180f'/%3E%3Ccircle cx='13' cy='13' r='8.5' fill='%23f0a92e'/%3E%3Ccircle cx='13' cy='13' r='5.5' fill='%2315180f'/%3E%3Cpath d='M18 21l3-3 8 8-3 3z' fill='%23f0a92e'/%3E%3C/svg%3E"/>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud" role="img" aria-label="照準と地図"></canvas>
+
+<div id="play" hidden>
+    <div id="touch">
+        <div id="stick-zone">
+            <p class="stick-hint">押して移動<br/>奥まで倒すと走る</p>
+        </div>
+        <div id="look-zone"></div>
+        <div id="stick" hidden><i id="knob"></i></div>
+        <button type="button" id="t-fire" class="ground">撃つ</button>
+        <button type="button" id="t-aim" class="ground">狙う</button>
+        <button type="button" id="t-jump" class="ground">跳ぶ</button>
+        <button type="button" id="t-crouch" class="ground">しゃがむ</button>
+        <button type="button" id="t-reload" class="ground">装填</button>
+        <button type="button" id="t-heal" class="ground">回復<small id="t-heal-count"></small></button>
+        <button type="button" id="t-grenade" class="ground">投げる<small id="t-grenade-count"></small></button>
+    </div>
+    <ol id="feed" aria-live="off"></ol>
+    <p id="notice" role="status" hidden></p>
+    <button type="button" id="use" hidden></button>
+    <div id="status">
+        <p id="goods"></p>
+        <div id="health"><i id="hp"></i><i id="energy"></i></div>
+        <div id="slots">
+            <button type="button" data-slot="0"><b></b><span></span></button>
+            <button type="button" data-slot="1"><b></b><span></span></button>
+            <button type="button" data-slot="2"><b>フライパン</b><span></span></button>
+        </div>
+    </div>
+    <button type="button" id="map-button" aria-label="地図を開く"></button>
+    <button type="button" id="map-close" aria-label="地図を閉じる" hidden></button>
+    <button type="button" id="pause" aria-label="一時停止"><i></i><i></i></button>
+</div>
+
+<main id="menu">
+    <section class="panel" id="loading">
+        <p class="text">島を準備しています…</p>
+    </section>
+
+    <section class="panel" id="title" hidden>
+        <header>
+            <h1>LAST <em>37</em></h1>
+            <p class="lead">37人が四つ葉の島に降りる。<br/>最後の1人になれば、今夜は餃子。</p>
+        </header>
+        <div class="actions">
+            <button type="button" class="primary" id="start">島へ向かう</button>
+        </div>
+        <p class="note" id="record"></p>
+        <div id="settings-home">
+            <div class="settings" id="settings">
+                <div class="choice wide" role="group" aria-label="難しさ" data-setting="difficulty">
+                    <span>難しさ</span>
+                    <button type="button" data-value="easy">かんたん</button>
+                    <button type="button" data-value="normal">ふつう</button>
+                    <button type="button" data-value="hard">むずかしい</button>
+                </div>
+                <label class="slider">
+                    <span>視点の速さ</span>
+                    <input type="range" id="sensitivity" min="1" max="10" step="1"/>
+                </label>
+                <div class="choice" role="group" aria-label="自動射撃" data-setting="autoFire" id="auto-fire">
+                    <span>自動射撃</span>
+                    <button type="button" data-value="true">ON</button>
+                    <button type="button" data-value="false">OFF</button>
+                </div>
+                <div class="choice" role="group" aria-label="効果音" data-setting="sound">
+                    <span>効果音</span>
+                    <button type="button" data-value="true">ON</button>
+                    <button type="button" data-value="false">OFF</button>
+                </div>
+                <div class="choice" role="group" aria-label="音楽" data-setting="music">
+                    <span>音楽</span>
+                    <button type="button" data-value="true">ON</button>
+                    <button type="button" data-value="false">OFF</button>
+                </div>
+            </div>
+        </div>
+        <details>
+            <summary>あそびかた</summary>
+            <ul>
+                <li>輸送機から飛び降り、建物の中で武器・防具・回復アイテムを集めます。近づくだけで拾えます。</li>
+                <li>青い壁が迫ってきます。壁の外にいると体力が減るので、地図の白い円の中へ移動します。</li>
+                <li>頭に当てると大ダメージです。遠い相手には、弾の落下と移動先を見込んで撃ちます。</li>
+                <li>しゃがむと見つかりにくくなり、狙いも安定します。茂みの中は敵から見えません。</li>
+                <li>赤い煙は補給物資の目印です。ここでしか手に入らない武器が入っています。</li>
+                <li>背中のフライパンは、後ろからの弾をはじくことがあります。</li>
+            </ul>
+            <table id="keys">
+                <caption>キーボードとマウス</caption>
+                <tbody>
+                <tr><th>WASD</th><td>移動</td><th>マウス</th><td>視点</td></tr>
+                <tr><th>左クリック</th><td>撃つ</td><th>右クリック</th><td>狙う</td></tr>
+                <tr><th>Shift</th><td>走る</td><th>C</th><td>しゃがむ</td></tr>
+                <tr><th>Space</th><td>跳ぶ・降下</td><th>R</th><td>装填</td></tr>
+                <tr><th>1 / 2 / 3</th><td>持ち替え</td><th>F</th><td>銃を拾い替える</td></tr>
+                <tr><th>H</th><td>回復</td><th>G</th><td>手りゅう弾</td></tr>
+                <tr><th>M</th><td>地図</td><th>P / Esc</th><td>一時停止</td></tr>
+                </tbody>
+            </table>
+        </details>
+        <a href="./">🍀37🍀 タイマーへ戻る</a>
+    </section>
+
+    <section class="panel" id="paused" hidden>
+        <h2>一時停止</h2>
+        <div id="settings-pause"></div>
+        <div class="actions">
+            <button type="button" class="primary" id="resume">再開</button>
+            <button type="button" data-go="retry">最初から</button>
+            <button type="button" data-go="title">タイトルへ</button>
+        </div>
+    </section>
+
+    <section class="panel" id="result" hidden>
+        <p class="rank" id="result-rank"></p>
+        <h2 id="result-title"></h2>
+        <p class="text" id="result-text"></p>
+        <dl id="result-score"></dl>
+        <div class="actions">
+            <button type="button" class="primary" data-go="retry">もう一度</button>
+            <button type="button" data-go="title">タイトルへ</button>
+        </div>
+    </section>
+
+    <section class="panel" id="unsupported" hidden>
+        <h2>起動できませんでした</h2>
+        <p class="text">このゲームには、WebGL 2 に対応したブラウザが必要です。</p>
+        <a href="./">🍀37🍀 タイマーへ戻る</a>
+    </section>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

@@ -14,51 +14,7 @@
  * limitations under the License.
  */
 
-import {defineConfig, type Plugin} from "vite"
-
-// JSとCSSをHTMLに埋め込み、flight.html だけで動くようにする。
-const singleFile = (): Plugin => ({
-    name: "single-file",
-    enforce: "post",
-    generateBundle: (_, bundle) => {
-        const html = Object.values(bundle).find((f) => f.fileName.endsWith(".html"))
-        if (html?.type !== "asset") {
-            return
-        }
-        let source = String(html.source)
-        for (const file of Object.values(bundle)) {
-            const name = file.fileName.replaceAll(".", "\\.")
-            if (file.type === "chunk") {
-                const code = file.code.replaceAll("</script", "<\\/script").replaceAll("<!--", "<\\!--")
-                source = source.replace(
-                    new RegExp(`<script[^>]*src="[^"]*${name}"[^>]*></script>`),
-                    () => `<script type="module">${code}</script>`,
-                )
-            } else if (file.fileName.endsWith(".css")) {
-                source = source.replace(
-                    new RegExp(`<link[^>]*href="[^"]*${name}"[^>]*>`),
-                    () => `<style>${String(file.source)}</style>`,
-                )
-            } else {
-                continue
-            }
-            delete bundle[file.fileName]
-        }
-        html.source = source
-    },
-})
+import {gameConfig} from "../vite.game.ts"
 
 // https://vite.dev/config/
-export default defineConfig({
-    root: import.meta.dirname,
-    publicDir: false,
-    plugins: [singleFile()],
-    build: {
-        outDir: "../dist",
-        // 先にビルドしたタイマー本体を消さない。
-        emptyOutDir: false,
-        modulePreload: false,
-        chunkSizeWarningLimit: 1000,
-        rolldownOptions: {input: `${import.meta.dirname}/flight.html`},
-    },
-})
+export default gameConfig(import.meta.dirname, "flight.html")
